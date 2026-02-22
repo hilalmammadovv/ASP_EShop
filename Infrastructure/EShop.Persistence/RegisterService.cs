@@ -8,6 +8,9 @@ using EShop.Application.Services.Abstracts;
 using Microsoft.Extensions.DependencyInjection;
 using AutoMapper;
 using EShop.Application.Mapping;
+using FluentValidation;
+using EShop.Application.Validations.Concretes;
+
 
 namespace EShop.Persistence;
 
@@ -18,14 +21,13 @@ public static class RegisterService
         services.AddDbContext<AppDbContext>(opt =>
         {
             opt.UseLazyLoadingProxies()
-               .UseSqlServer(
-                    configuration.GetConnectionString("SqlServer")
-                );
+               .UseSqlServer(configuration.GetConnectionString("SqlServer"));
         });
 
         AddRepositoriesExtention(services);
         AddServiceExtention(services);
         AddAutoMapperExtention(services);
+        AddFluentValidationExtention(services); 
     }
 
     private static void AddRepositoriesExtention(IServiceCollection services)
@@ -48,11 +50,16 @@ public static class RegisterService
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<ICustomerService, CustomerService>();
-
+        services.AddScoped<IOrderService, OrderService>(); 
     }
 
     private static void AddAutoMapperExtention(IServiceCollection services)
     {
         services.AddAutoMapper(typeof(CategoryProfile).Assembly);
+    }
+
+    private static void AddFluentValidationExtention(IServiceCollection services)
+    {
+        services.AddValidatorsFromAssemblyContaining<CategoryValidator>();
     }
 }
